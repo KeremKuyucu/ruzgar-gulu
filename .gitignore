@@ -1,0 +1,15 @@
+# Derleme ciktilari
+*.o
+*.exe
+ruzgar_gulu
+
+# Calisma zamani olusan dosyalar
+son_degerler_rg.cfg
+kullanici_profilleri_rg.txt
+acil_yedek_rg.txt
+ruzgar_gulu_log.txt
+*.prof
+
+# IDE
+.vscode/
+.idea/
