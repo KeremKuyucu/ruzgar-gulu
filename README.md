@@ -28,6 +28,10 @@ ruzgar_gulu_v0_1_0/
 │   ├── solver.c
 │   ├── profiles.c
 │   └── ui.c
+├── web/              # Tarayici arayuzu ve genel WASI koprusu
+├── scripts/          # Web derlemesi ve gelistirme sunucusu
+├── package.json
+├── vercel.json
 ├── Makefile
 ├── build_windows.bat
 ├── .gitignore
@@ -49,6 +53,19 @@ make
 gcc -std=c99 -O2 -Wall -Wextra -Iinclude src/*.c -lm -o ruzgar_gulu.exe
 ruzgar_gulu.exe
 ```
+
+### Web (WebAssembly)
+Program tarayıcıda da çalışır; yalnızca Node.js (20+) gerekir. Zig derleyicisi ilk derlemede PyPI'dan iner, SHA256'sı doğrulanır ve `node_modules/.cache` altında saklanır.
+```bash
+npm install
+npm run dev     # http://localhost:3000, kaynak değişince yeniden derler
+npm run build   # dist/ klasörünü üretir
+```
+
+* `src/` altındaki tüm `.c` dosyaları (alt klasörler dahil) otomatik derlenir; dosya eklemek veya değiştirmek için `web/` içindeki JS'e dokunmak gerekmez.
+* Programın yazdığı dosyalar tarayıcıda (IndexedDB) saklanır, **Dosyalar** düğmesinden indirilebilir.
+* Vercel ayarları `vercel.json` içindedir. SharedArrayBuffer için gereken COOP/COEP başlıkları oradan gelir; `npm run dev` de aynı başlıkları kullanır.
+* Web sürümünde log saatleri UTC'dir ve Linux/macOS'taki gibi 75 sn zaman aşımı uygulanmaz.
 
 ## Hızlı Kısayollar
 * **`O` veya `Enter`:** İlgili araç türünün ortalama/örnek değerini girer.

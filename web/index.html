@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#11161c">
+  <meta name="description" content="Araç son hız, hızlanma ve frenleme simülasyonu. C programı tarayıcıda WebAssembly olarak çalışır.">
+  <title>Rüzgar Gülü</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Rüzgar Gülü</h1>
+    <span id="status" role="status" data-state="running">Yükleniyor</span>
+    <button id="show-files" type="button">Dosyalar (<span id="file-count">0</span>)</button>
+  </header>
+
+  <main id="terminal" role="log" aria-label="Program çıktısı" tabindex="0"></main>
+
+  <footer>
+    <form id="input-form" autocomplete="off">
+      <input id="input" type="text" aria-label="Program girdisi" placeholder="Yanıtınızı yazın"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+      <button type="submit">Gönder</button>
+    </form>
+    <button id="restart" type="button" hidden>Yeniden başlat</button>
+  </footer>
+
+  <dialog id="files" aria-labelledby="files-title">
+    <h2 id="files-title">Dosyalar</h2>
+    <p>Programın yazdığı dosyalar bu tarayıcıda saklanır.</p>
+    <p id="no-files">Henüz dosya yok.</p>
+    <ul id="file-list"></ul>
+    <form method="dialog"><button>Kapat</button></form>
+  </dialog>
+
+  <template id="file-item">
+    <li><span class="name"></span><span class="size"></span><button type="button">İndir</button></li>
+  </template>
+  <noscript>Bu sayfa JavaScript ve WebAssembly gerektirir.</noscript>
+</body>
+</html>
