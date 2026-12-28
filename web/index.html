@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#10151c" />
+    <title>Rüzgar Gülü</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Rüzgar Gülü</h1>
+      <button id="files-button" type="button">Dosyalar (<span id="file-count">0</span>)</button>
+    </header>
+
+    <main id="terminal" role="log" aria-label="Program çıktısı" tabindex="0"></main>
+
+    <form id="input-form" autocomplete="off">
+      <input id="input" type="text" aria-label="Program girdisi" enterkeyhint="send"
+             autocapitalize="off" autocorrect="off" spellcheck="false" disabled />
+      <button id="submit" type="submit">Gönder</button>
+    </form>
+
+    <dialog id="files-dialog" aria-labelledby="files-title">
+      <form method="dialog">
+        <h2 id="files-title">Dosyalar</h2>
+        <button type="submit">Kapat</button>
+      </form>
+      <p>Programın yazdığı dosyalar bu tarayıcıda saklanır.</p>
+      <p id="files-empty">Henüz dosya yok.</p>
+      <ul id="file-list"></ul>
+    </dialog>
+  </body>
+</html>
