@@ -13,3 +13,8 @@ ruzgar_gulu_log.txt
 # IDE
 .vscode/
 .idea/
+
+# Web derlemesi
+node_modules/
+dist/
+.vercel/
