@@ -1,0 +1,103 @@
+:root {
+  color-scheme: dark;
+  --bg: #11161c;
+  --surface: #1a2129;
+  --line: #2d3742;
+  --fg: #d5dce3;
+  --muted: #93a0ad;
+  --accent: #5cc8d7;
+
+  --ansi-0: #4a5560;  --ansi-8: #72808d;
+  --ansi-1: #f27878;  --ansi-9: #ff9c9c;
+  --ansi-2: #85cf8a;  --ansi-10: #a8e6ac;
+  --ansi-3: #e8c268;  --ansi-11: #f7da92;
+  --ansi-4: #7aabf0;  --ansi-12: #a3c6fa;
+  --ansi-5: #cf97e0;  --ansi-13: #e4b8f0;
+  --ansi-6: #5cc8d7;  --ansi-14: #8fe0eb;
+  --ansi-7: #b9c3cd;  --ansi-15: #f4f7f9;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  height: var(--height, 100dvh);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+header, footer {
+  background: var(--surface);
+  padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--line);
+}
+footer {
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+h1 { margin: 0; font-size: 1rem; white-space: nowrap; }
+#status { flex: 1; color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
+#status[data-state="waiting"] { color: var(--ansi-2); }
+
+#terminal {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
+  font: clamp(12px, 3.2vw, 14px)/1.5 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-variant-ligatures: none;
+}
+#terminal > div {
+  min-height: 1.5em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#terminal > .rule { white-space: pre; overflow: hidden; }
+
+button, input {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+}
+button { padding: 0 16px; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#terminal:focus-visible { outline-offset: -2px; }
+
+#input-form { display: flex; gap: 8px; }
+/* 16px'ten kucuk yazi iOS'ta odaklaninca sayfayi yakinlastirir. */
+#input { flex: 1; min-width: 0; padding: 0 12px; font-family: ui-monospace, Consolas, Menlo, monospace; }
+#input::placeholder { color: var(--muted); }
+#input-form button, #restart { border-color: transparent; background: var(--accent); color: #0b1216; font-weight: 600; }
+#restart { width: 100%; }
+
+dialog {
+  width: min(480px, calc(100vw - 24px));
+  max-height: 80dvh;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+dialog h2 { margin: 0 0 4px; font-size: 1.125rem; }
+dialog p { margin: 0 0 12px; color: var(--muted); font-size: 0.875rem; }
+dialog form { margin-top: 16px; text-align: right; }
+#file-list { margin: 0; padding: 0; list-style: none; }
+#file-list li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+#file-list .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#file-list .size { color: var(--muted); font-size: 0.8125rem; white-space: nowrap; }
