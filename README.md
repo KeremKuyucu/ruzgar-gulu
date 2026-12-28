@@ -28,8 +28,12 @@ ruzgar_gulu_v0_1_0/
 │   ├── solver.c
 │   ├── profiles.c
 │   └── ui.c
+├── web/              # Tarayici arayuzu ve WASM koprusu
+├── scripts/          # WASM derleme ve yerel sunucu
 ├── Makefile
 ├── build_windows.bat
+├── package.json
+├── vercel.json
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -49,6 +53,18 @@ make
 gcc -std=c99 -O2 -Wall -Wextra -Iinclude src/*.c -lm -o ruzgar_gulu.exe
 ruzgar_gulu.exe
 ```
+
+### Web (WASM)
+Program, C kaynakları değiştirilmeden tarayıcıda da çalışır. Node.js 20+ yeterlidir; Zig ilk derlemede otomatik indirilir (~100 MB) ve `node_modules/.cache` altında saklanır.
+```bash
+npm install
+npm run dev     # http://localhost:3000 - src/, include/ ve web/ değişince yeniden derler
+npm run build   # yalnızca dist/ üretir
+```
+* `src/` altındaki tüm `.c` dosyaları otomatik derlenir; yeni dosya eklemek için başka bir yeri değiştirmek gerekmez.
+* `web/` yalnızca genel stdin/stdout/dosya köprüsünü içerir; programın yazdığı dosyalar tarayıcıda (IndexedDB) saklanır ve **Dosyalar** düğmesinden indirilir.
+* Aynı anda tek sekmede kullanın: iki sekme aynı dosyaya yazarsa son yazan kazanır.
+* Vercel'de depoyu içe aktarmak yeterlidir; ayarlar `vercel.json` içindedir.
 
 ## Hızlı Kısayollar
 * **`O` veya `Enter`:** İlgili araç türünün ortalama/örnek değerini girer.
