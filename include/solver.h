@@ -9,5 +9,7 @@ double anlikIvmeHesapla(const AracProfil *p, double hizMs, double anlikKutle,
 double esikOrani(double a0, double a1, double esik);
 void hizlanmaSimulasyonu(const AracProfil *p, double maksSureS, double dt, ZamanSerisiSonuc *son);
 FrenSonuc frenSimulasyonu(const AracProfil *p, double baslangicHizKmh, double hedefHizKmh);
+TuketimSonuc tuketimHesapla(const AracProfil *p, double hizKmh);
+double virajHiziHesapla(const AracProfil *p, double yaricapM);
 
 #endif /* RUZGAR_GULU_SOLVER_H */

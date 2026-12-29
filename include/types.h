@@ -48,6 +48,15 @@
 #define KW_TO_WATT            1000.0
 #define BAR_TO_PSI            14.5037738
 
+/* Tuketim ve Viraj Modeli */
+#define BENZIN_YOGUNLUK_KG_L  0.745
+#define DIZEL_YOGUNLUK_KG_L   0.835
+#define BENZIN_CO2_KG_L       2.31
+#define DIZEL_CO2_KG_L        2.68
+#define SEYIR_BSFC_OTOMOBIL   1.15    /* Sabit hizda kismi yuk: en dusuk BSFC carpani */
+#define SEYIR_BSFC_AGIR       1.05
+#define VIRAJ_YARICAP_M       100.0
+
 /* Calisma Modlari */
 #define MOD_HAZIR             1
 #define MOD_BASIT             2
@@ -235,6 +244,12 @@ typedef struct {
     double tepeYavaslamaG;
     double fadeCarpaniSon;
 } FrenSonuc;
+
+typedef struct {
+    double miktar100Km;     /* Yakitlida L/100 km, elektriklide kWh/100 km */
+    double menzilKm;        /* 0: tuketim olmadigi icin hesaplanamaz */
+    double co2GKm;          /* Yalniz egzoz; elektriklide 0 */
+} TuketimSonuc;
 
 typedef struct {
     AracProfil aktifArac;

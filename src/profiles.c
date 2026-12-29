@@ -21,7 +21,7 @@ void varsayilanSonDegerBaslat(AracProfil *s) {
     s->ozgulItkiIsp = 320.0;
     s->depoKapasiteLitreVeyaKwh = 50.0;
     s->bsfcMinG_kWh = 235.0;
-    s->yakitYogunlukKgL = 0.745;
+    s->yakitYogunlukKgL = BENZIN_YOGUNLUK_KG_L;
     s->yakitBirimFiyat = 44.50;
 
     s->maxGucWatt = 150.0 * PS_TO_WATT;
@@ -92,6 +92,17 @@ void varsayilanSonDegerBaslat(AracProfil *s) {
     s->brakeFadeKatsayisi = 0.00003;
 }
 
+/* Elektrikli ve agir araclarin enerji degerleri. Eski .prof kayitlarinda bu alanlar
+ * kullanilmadigi icin benzinli otomobil degerleriyle duruyordu; yogunluktan taninir. */
+static void enerjiDegerleriniTamamla(AracProfil *p) {
+    if (p->ortamTipi != ORTAM_KARA || p->yakitYogunlukKgL != BENZIN_YOGUNLUK_KG_L) return;
+    if (p->altTur == ALTTUR_KARA_EV) {
+        p->depoKapasiteLitreVeyaKwh = 75.0; p->bsfcMinG_kWh = 0.0; p->yakitYogunlukKgL = 0.0;
+    } else if (p->altTur == ALTTUR_KARA_AGIR) {
+        p->depoKapasiteLitreVeyaKwh = 600.0; p->bsfcMinG_kWh = 190.0; p->yakitYogunlukKgL = DIZEL_YOGUNLUK_KG_L;
+    }
+}
+
 void ortamVeAltTurSablonuAyarla(AracProfil *p, int ortamSecim, int altTurSecim) {
     varsayilanSonDegerBaslat(p);
     p->ortamTipi = ortamSecim;
@@ -119,6 +130,7 @@ void ortamVeAltTurSablonuAyarla(AracProfil *p, int ortamSecim, int altTurSecim) 
             strcpy(p->ornekEtiket, "Ortalama Binek Otomobil");
             p->motorTipi = MOTOR_ICTEN_YANMALI;
         }
+        enerjiDegerleriniTamamla(p);
         return;
     }
 
@@ -347,6 +359,7 @@ void kutuphaneBaslat(void) {
                 FILE *pf = fopen(satir, "rb");
                 if (pf != NULL) {
                     if (fread(&a, sizeof(AracProfil), 1, pf) == 1 && a.surum == PROFIL_SURUM) {
+                        enerjiDegerleriniTamamla(&a);
                         kutuphaneyeEkle(&a);
                     }
                     fclose(pf);
@@ -403,6 +416,9 @@ int profilKaydetTxt(const AracProfil *p, const char *dosya) {
     fprintf(fp, "referansAlan=%.6f\n", p->referansAlan);
     fprintf(fp, "surtunmeMu=%.6f\n", p->surtunmeMu);
     fprintf(fp, "maxFrenKuvvetiN=%.6f\n", p->maxFrenKuvvetiN);
+    fprintf(fp, "depoKapasiteLitreVeyaKwh=%.6f\n", p->depoKapasiteLitreVeyaKwh);
+    fprintf(fp, "bsfcMinG_kWh=%.6f\n", p->bsfcMinG_kWh);
+    fprintf(fp, "yakitYogunlukKgL=%.6f\n", p->yakitYogunlukKgL);
     for (i = 0; i < p->vitesSayisi && i < MAX_VITES; i++) {
         fprintf(fp, "vites_%d=%.6f\n", i + 1, p->vitesOranlari[i]);
     }
