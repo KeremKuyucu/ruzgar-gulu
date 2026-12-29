@@ -5,6 +5,7 @@
 ## Desteklenen Ortamlar ve Alt Türler
 
 * **Kara:** Benzin/Dizel Otomobil, Elektrikli Otomobil, Kamyon/Çekici
+  (sabit hızda yakıt/elektrik tüketimi, menzil, CO2 ve viraj tutunma sınırı dahil)
 * **Hava:** Jet Uçağı, Pervaneli Uçak/İHA, Atmosferik Roket
 * **Ray / Tren:** Elektrikli YHT, Maglev Manyetik Tren, Dizel Yük Treni (Davis direnç denklemi ve kurp direnci dahil)
 * **Su:** Su Üstü Tekne/Yat (Reynolds & Froude dalga direnci), Su Altı Denizaltı/Torpido

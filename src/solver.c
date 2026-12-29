@@ -392,3 +392,41 @@ FrenSonuc frenSimulasyonu(const AracProfil *p, double baslangicHizKmh, double he
     res.fadeCarpaniSon = fadeCarpaniSon;
     return res;
 }
+
+/* Sabit hizi korumak icin gereken enerji. Yalniz kara araclari icindir. */
+TuketimSonuc tuketimHesapla(const AracProfil *p, double hizKmh) {
+    TuketimSonuc res;
+    double v = hizKmh / 3.6;
+    double kuvvet, motorGucuWatt;
+
+    memset(&res, 0, sizeof(TuketimSonuc));
+    if (hizKmh <= 0.0 || p->aktarmaVerimi <= 0.0) return res;
+
+    kuvvet = toplamDirencHesapla(p, v, toplamAracKutlesi(p), 0.0) + p->calkantiKatsayisi * v;
+    if (kuvvet <= 0.0) return res;
+    motorGucuWatt = kuvvet * v / p->aktarmaVerimi;
+
+    if (p->motorTipi == MOTOR_ELEKTRIKLI) {
+        res.miktar100Km = (motorGucuWatt / 1000.0) * (100.0 / hizKmh);
+    } else {
+        double carpan = (p->altTur == ALTTUR_KARA_AGIR) ? SEYIR_BSFC_AGIR : SEYIR_BSFC_OTOMOBIL;
+        double co2KgL = (p->yakitYogunlukKgL > 0.79) ? DIZEL_CO2_KG_L : BENZIN_CO2_KG_L;
+        double yakitKgSaat;
+        if (p->yakitYogunlukKgL <= 0.0) return res;
+        yakitKgSaat = p->bsfcMinG_kWh * carpan * (motorGucuWatt / 1000.0) / 1000.0;
+        res.miktar100Km = (yakitKgSaat / p->yakitYogunlukKgL) * (100.0 / hizKmh);
+        res.co2GKm = res.miktar100Km * co2KgL * 10.0;
+    }
+    if (res.miktar100Km > 0.0) res.menzilKm = p->depoKapasiteLitreVeyaKwh / res.miktar100Km * 100.0;
+    return res;
+}
+
+/* Duz yolda lastik tutunmasinin izin verdigi viraj hizi (m/s). Devrilme hesaba katilmaz.
+ * Yere basma kuvveti siniri tamamen kaldiriyorsa 0 doner. */
+double virajHiziHesapla(const AracProfil *p, double yaricapM) {
+    double kutle = toplamAracKutlesi(p);
+    double mu = p->surtunmeMu * lastikBasincMuCarpani(p->sogukLastikBar);
+    double payda = (kutle / yaricapM) + (mu * 0.5 * p->akiskanYogunlugu * p->clKatsayisi * p->referansAlan);
+    if (payda <= 0.0) return 0.0;
+    return sqrt(mu * kutle * p->yercekimi / payda);
+}

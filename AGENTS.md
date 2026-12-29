@@ -41,9 +41,9 @@ Asıl kaynak C kodudur. Web tarafı programı tanımaz, yalnızca ona bir termin
 | `src/io_utils.c` | Girdi okuma, birim dönüşümü, kısayol kodları, log |
 | `src/profiles.c` | Araç şablonları, hazır kütüphane, dosyaya kaydetme ve yükleme |
 | `src/physics.c` | Hava yoğunluğu, direnç, tork ve itki modelleri |
-| `src/solver.c` | Son hız çözücü, hızlanma ve fren simülasyonu |
+| `src/solver.c` | Son hız çözücü, hızlanma ve fren simülasyonu, kara araçlarında tüketim ve viraj sınırı |
 
-Akış: `main` → `oturumBaslat` (kayıtları ve hazır araçları yükler) → menü soruları → `AracProfil` doldurulur → `tamHesaplaVeRaporla` → `vmaxCoz`, `hizlanmaSimulasyonu`, `frenSimulasyonu` → rapor → menüye dönüş.
+Akış: `main` → `oturumBaslat` (kayıtları ve hazır araçları yükler) → menü soruları → `AracProfil` doldurulur → `tamHesaplaVeRaporla` → `vmaxCoz`, `hizlanmaSimulasyonu`, `frenSimulasyonu`, kara araçlarında `tuketimHesapla` ve `virajHiziHesapla` → rapor → menüye dönüş.
 
 Program çalışma klasörüne şu dosyaları yazar:
 

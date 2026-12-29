@@ -170,6 +170,17 @@ void modBazliProfilDoldur(AracProfil *p, int modSecim, int ortamSecim, int altTu
         p->surtunmeMu = okuVCokluOrnek("Zemin tutus seviyesi (mu)", p->surtunmeMu, zeminSecenekleri, 3, 0.05, 2.5, 1, "Gecersiz mu.");
         p->cekisTipi = okuIntOrnek("Cekis ([1] Ondan Cekis, [2] Arkadan Itis, [3] 4x4)", p->cekisTipi, "Cekis tipi", 1, 3, "1-3 secin.");
         p->maxFrenKuvvetiN = okuVOrnek("Fren sistemi gucu (Newton)", p->maxFrenKuvvetiN, p->ornekEtiket, 500.0, SAYISAL_UST_SINIR, 0, "Gecersiz fren.");
+        if (altTurSecim == ALTTUR_KARA_EV) {
+            p->depoKapasiteLitreVeyaKwh = okuVOrnek("Kullanilabilir batarya kapasitesi (kWh)", p->depoKapasiteLitreVeyaKwh, p->ornekEtiket, 0.1, 5000.0, 1, "Gecersiz kapasite.");
+        } else {
+            if (altTurSecim == ALTTUR_KARA_ICE &&
+                okuIntOrnek("Yakit turu ([1] Benzin, [2] Dizel)", 1, "Benzin", 1, 2, "1 veya 2 secin.") == 2) {
+                p->yakitYogunlukKgL = DIZEL_YOGUNLUK_KG_L;
+                p->bsfcMinG_kWh = 205.0;
+            }
+            p->depoKapasiteLitreVeyaKwh = okuVOrnek("Yakit deposu (litre)", p->depoKapasiteLitreVeyaKwh, p->ornekEtiket, 1.0, 5000.0, 1, "Gecersiz depo.");
+            p->bsfcMinG_kWh = okuVOrnek("En dusuk ozgul yakit tuketimi - BSFC (g/kWh)", p->bsfcMinG_kWh, p->ornekEtiket, 100.0, 1000.0, 1, "Gecersiz BSFC.");
+        }
         return;
     }
 
@@ -248,6 +259,42 @@ void modBazliProfilDoldur(AracProfil *p, int modSecim, int ortamSecim, int altTu
     }
 }
 
+static void tuketimVeVirajYazdir(const AracProfil *arac, double sonHizKmh) {
+    double hizlar[2] = {90.0, 120.0};
+    int elektrikli = (arac->motorTipi == MOTOR_ELEKTRIKLI);
+    int adet = 2, i;
+    double virajMs;
+
+    if (arac->altTur == ALTTUR_KARA_AGIR) {
+        hizlar[0] = 80.0;
+        adet = 1;
+    }
+    for (i = 0; i < adet; i++) {
+        TuketimSonuc tRes;
+        if (hizlar[i] > sonHizKmh + 1e-6) {
+            if (i > 0 || sonHizKmh < 1.0) break;
+            hizlar[0] = sonHizKmh;  /* Yavas arac: tuketimi son hizinda goster */
+            adet = 1;
+        }
+        tRes = tuketimHesapla(arac, hizlar[i]);
+        if (tRes.miktar100Km <= 0.0) {
+            printf("  Sabit %3.0f km/sa Tuketimi                 : Guc gerekmiyor (inis / arka ruzgar)\n", hizlar[i]);
+        } else if (elektrikli) {
+            printf("  Sabit %3.0f km/sa Tuketimi                 : %.1f kWh/100 km (Menzil: %.0f km)\n",
+                   hizlar[i], tRes.miktar100Km, tRes.menzilKm);
+        } else {
+            printf("  Sabit %3.0f km/sa Tuketimi                 : %.1f L/100 km (Menzil: %.0f km | CO2: %.0f g/km)\n",
+                   hizlar[i], tRes.miktar100Km, tRes.menzilKm, tRes.co2GKm);
+        }
+    }
+
+    virajMs = virajHiziHesapla(arac, VIRAJ_YARICAP_M);
+    if (virajMs > 0.0) {
+        printf("  %.0f m Yaricapli Virajda Tutunma Siniri   : %.0f km/sa%s\n", VIRAJ_YARICAP_M, virajMs * 3.6,
+               (arac->altTur == ALTTUR_KARA_AGIR) ? " (devrilme siniri daha dusuk olabilir)" : "");
+    }
+}
+
 void tamHesaplaVeRaporla(AracProfil *arac, int gorevNo, int toplamGorev, int veriNo) {
     VmaxSonuc vRes;
     ZamanSerisiSonuc zRes;
@@ -321,5 +368,6 @@ void tamHesaplaVeRaporla(AracProfil *arac, int gorevNo, int toplamGorev, int ver
                    frenBas, fRes.frenMesafesiM, fRes.frenSuresiS, fRes.ortalamaYavaslamaG);
         }
     }
+    if (arac->ortamTipi == ORTAM_KARA) tuketimVeVirajYazdir(arac, vRes.nihaiHizMs * 3.6);
     printf(RENK_SIFIRLA "------------------------------------------------------------------\n");
 }
